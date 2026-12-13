@@ -235,6 +235,26 @@ cmake --build . --parallel "$(cmake_build_jobs)"
 echo "Creating AppDir..."
 # Install to AppDir
 DESTDIR="$APPDIR" cmake --install .
+
+# vBase Imager (issue #2): on glvnd systems Qt's Gui target puts libOpenGL.so.0 and libGLX.so.0 on the
+# link line, so the binary asked for them though it calls no GL itself (Qt does, through libGL.so.1).
+# libOpenGL.so.0 comes with libopengl0, which fresh desktops may lack, and GL libraries aren't bundled
+# (they belong to the host's drivers), so the AppImage didn't start there. --as-needed didn't drop
+# them, so remove the two entries here, and only while the binary uses none of their symbols.
+vbase_drop_unused_gl() {
+    _bin="$APPDIR/usr/bin/vbase-imager"
+    [ -f "$_bin" ] || return 0
+    readelf -d "$_bin" | grep -qE '\[(libOpenGL|libGLX)\.so\.0\]' || return 0
+    if readelf --dyn-syms -W "$_bin" | awk '$7 == "UND" {print $8}' | grep -qE '^(gl|glX|egl)[A-Z]'; then
+        echo "create-appimage: vbase-imager calls GL itself, so libOpenGL.so.0 can't be dropped (issue #2)" >&2
+        exit 1
+    fi
+    for _lib in libOpenGL.so.0 libGLX.so.0; do
+        if readelf -d "$_bin" | grep -q "\[$_lib\]"; then patchelf --remove-needed "$_lib" "$_bin"; fi
+    done
+    echo "create-appimage: dropped the unused libOpenGL.so.0 and libGLX.so.0 from vbase-imager (issue #2)"
+}
+vbase_drop_unused_gl
 cd ..
 
 # Copy the desktop file from debian directory
@@ -394,10 +414,8 @@ rm -f "$APPDIR/usr/lib/libsystemd"*
 rm -f "$APPDIR/usr/lib/libdbus-1"*
 rm -f "$APPDIR/usr/lib/libcap"*
 
-# vBase Imager (issue #2): libOpenGL.so.0 comes with libopengl0, which fresh desktops may not have,
-# and GL libraries aren't bundled (they belong to the host's drivers). The binary links with
-# --as-needed so it doesn't ask for it; stop here if that ever changes.
-if command -v readelf >/dev/null 2>&1 && readelf -d "$APPDIR/usr/bin/vbase-imager" 2>/dev/null | grep -q 'libOpenGL\.so\.0'; then
+# vBase Imager (issue #2): the binary must not need libOpenGL.so.0 (checked by vbase_drop_unused_gl above)
+if readelf -d "$APPDIR/usr/bin/vbase-imager" 2>/dev/null | grep -q 'libOpenGL\.so\.0'; then
     echo "create-appimage: vbase-imager needs libOpenGL.so.0, which clean systems may lack (issue #2)" >&2
     exit 1
 fi

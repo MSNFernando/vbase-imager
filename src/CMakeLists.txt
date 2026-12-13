@@ -700,14 +700,6 @@ else()
     endif()
 endif()
 
-# vBase Imager (issue #2): on glvnd systems Qt's Gui target adds libOpenGL.so.0 and libGLX.so.0 to the
-# link though the app calls no GL itself (Qt does, through libGL.so.1). A fresh desktop may lack
-# libopengl0, and the AppImage leaves GL libraries to the host, so the app didn't start there. Keep
-# only the libraries the binary really uses; create-appimage.sh checks the result.
-if(UNIX AND NOT APPLE)
-    target_link_options(${PROJECT_NAME} PRIVATE "LINKER:--as-needed")
-endif()
-
 # Testing
 # Restore our testing option after dependencies are configured
 if(DEFINED _IMAGER_BUILD_TESTING)
