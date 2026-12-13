@@ -35,7 +35,7 @@ bool isSealed(const QString& stored)
 
 namespace {
 
-const QByteArray kEntropy("Raspberry Pi Imager settings");
+const QByteArray kEntropy("vBase Imager settings");
 
 DATA_BLOB blobOf(const QByteArray& bytes)
 {

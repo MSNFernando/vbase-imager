@@ -5,8 +5,17 @@
 [linux-arm64] vbase-imager-aarch64.AppImage => /usr/bin/vbase-imager
 [linux-armhf] vbase-imager-armhf.AppImage => /usr/bin/vbase-imager
 
+# SBOMs of the AppImage above, staged by debian/stage-appimages.sh
+[linux-amd64] vbase-imager-x86_64.spdx.json => /usr/share/doc/vbase-imager/sbom/vbase-imager.spdx.json
+[linux-amd64] vbase-imager-x86_64.cdx.json => /usr/share/doc/vbase-imager/sbom/vbase-imager.cdx.json
+[linux-arm64] vbase-imager-aarch64.spdx.json => /usr/share/doc/vbase-imager/sbom/vbase-imager.spdx.json
+[linux-arm64] vbase-imager-aarch64.cdx.json => /usr/share/doc/vbase-imager/sbom/vbase-imager.cdx.json
+[linux-armhf] vbase-imager-armhf.spdx.json => /usr/share/doc/vbase-imager/sbom/vbase-imager.spdx.json
+[linux-armhf] vbase-imager-armhf.cdx.json => /usr/share/doc/vbase-imager/sbom/vbase-imager.cdx.json
+
 # Install PolicyKit policy for privilege escalation
 debian/nz.co.onecomet.vbase-imager.policy /usr/share/polkit-1/actions/
+debian/nz.co.onecomet.vbase-imager.writer.policy /usr/share/polkit-1/actions/
 
 # Install udev rules granting unprivileged USB access to rpiboot/fastboot
 # devices. Without these a non-root user cannot open the device and it

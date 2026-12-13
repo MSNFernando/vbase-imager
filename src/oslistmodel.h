@@ -49,7 +49,9 @@ public:
         WebsiteRole,
         ArchitectureRole,
         PiConnectRole,
+        EulaUrlRole,
         MinDriveSizeRole,
+        ProductRole,
     };
 
     struct OS {
@@ -68,18 +70,32 @@ public:
         QString extractSha256;
         QString bmapUrl;       // Optional bmap file URL for fastboot DONT_CARE optimisation
         QString architecture; // Architecture this OS expects (armel, armhf, armv8)
+        QString eulaUrl;      // Optional licence the user must accept before writing
 
         quint64 imageDownloadSize = 0;
         quint64 extractSize = 0;
         // vBase Imager: smallest stick this release may go on (bytes); 0 = the default
         // (a vBase server's 32 GB stick). thinOS needs far less.
         quint64 minDriveSize = 0;
+        // vBase Imager: which product's tab the entry belongs to ("vbase", "thinos"…);
+        // empty is vBase
+        QString product;
 
         bool random = false;
         bool enableRPiConnect = false;
     };
 
     explicit OSListModel(ImageWriter &);
+
+    // vBase Imager: the release list has a tab per product (vBase, thinOS…). The model shows
+    // the entries of one product; products lists them all, in the order the list first names
+    // them. Entries without "product" are vBase's.
+    Q_PROPERTY(QString productFilter READ productFilter WRITE setProductFilter NOTIFY productFilterChanged)
+    Q_PROPERTY(QStringList products READ products NOTIFY productsChanged)
+    QString productFilter() const { return _productFilter; }
+    void setProductFilter(const QString &product);
+    QStringList products() const { return _products; }
+    static QString productOf(const OS &os) { return os.product.isEmpty() ? QStringLiteral("vbase") : os.product; }
 
     Q_INVOKABLE bool reload();
 
@@ -114,6 +130,8 @@ public:
 
 signals:
     void eventOsListParse(quint32 durationMs, bool success);
+    void productFilterChanged();
+    void productsChanged();
 
 public slots:
 
@@ -123,6 +141,11 @@ protected:
     QVariant data(const QModelIndex &index, int role) const override;
 
 private:
+    // The rows of the product shown, reported to the view as a difference (see applyRows)
+    void applyVisibleRows(QVector<OS> &&next);
+    QVector<OS> _allRows;
+    QString _productFilter;
+    QStringList _products;
     QVector<OS> _osList;
     ImageWriter &_imageWriter;
 };

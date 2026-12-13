@@ -105,6 +105,8 @@ Source: "@CMAKE_BINARY_DIR@\deploy\{#MyAppExeName}"; DestDir: "{app}"; Flags: ig
 Source: "@CMAKE_BINARY_DIR@\deploy\vbase-imager-cli.cmd"; DestDir: "{app}"; Flags: ignoreversion
 Source: "@CMAKE_BINARY_DIR@\deploy\vbase-imager-callback-relay.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "@CMAKE_BINARY_DIR@\deploy\license.txt"; DestDir: "{app}"; Flags: ignoreversion
+; SPDX and CycloneDX SBOMs, written by the rpi_imager_sbom build target.
+Source: "@CMAKE_BINARY_DIR@\deploy\sbom\*.json"; DestDir: "{app}\sbom"; Flags: ignoreversion
 
 ; Core DLLs
 Source: "@CMAKE_BINARY_DIR@\deploy\D3Dcompiler_47.dll"; DestDir: "{app}"; Flags: ignoreversion
@@ -116,11 +118,9 @@ Source: "@CMAKE_BINARY_DIR@\deploy\libwinpthread-1.dll"; DestDir: "{app}"; Flags
 Source: "@CMAKE_BINARY_DIR@\deploy\Qt6*.dll"; DestDir: "{app}"; Flags: ignoreversion
 
 ; Qt Plugin directories
-Source: "@CMAKE_BINARY_DIR@\deploy\generic\*"; DestDir: "{app}\generic"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "@CMAKE_BINARY_DIR@\deploy\iconengines\*"; DestDir: "{app}\iconengines"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "@CMAKE_BINARY_DIR@\deploy\imageformats\*"; DestDir: "{app}\imageformats"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "@CMAKE_BINARY_DIR@\deploy\networkinformation\*"; DestDir: "{app}\networkinformation"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "@CMAKE_BINARY_DIR@\deploy\platforminputcontexts\*"; DestDir: "{app}\platforminputcontexts"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
 Source: "@CMAKE_BINARY_DIR@\deploy\platforms\*"; DestDir: "{app}\platforms"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; Source: "@CMAKE_BINARY_DIR@\deploy\styles\*"; DestDir: "{app}\styles"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "@CMAKE_BINARY_DIR@\deploy\tls\*"; DestDir: "{app}\tls"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -129,14 +129,30 @@ Source: "@CMAKE_BINARY_DIR@\deploy\tls\*"; DestDir: "{app}\tls"; Flags: ignoreve
 Source: "@CMAKE_BINARY_DIR@\deploy\qml\*"; DestDir: "{app}\qml"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\{cm:ProgramName}"; Filename: "{app}\{#MyAppExeName}"; AfterInstall: SetElevationBit('{group}\{cm:ProgramName}.lnk')
-Name: "{commondesktop}\{cm:ProgramName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon; AfterInstall: SetElevationBit('{commondesktop}\{cm:ProgramName}.lnk')
+Name: "{group}\{cm:ProgramName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{commondesktop}\{cm:ProgramName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
 
-Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent runascurrentuser
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent runasoriginaluser
 
 [InstallDelete]
+; Qt the build no longer ships. qml\ is reinstalled whole.
+Type: filesandordirs; Name: "{app}\qml"
+Type: filesandordirs; Name: "{app}\generic"
+Type: filesandordirs; Name: "{app}\platforminputcontexts"
+Type: files; Name: "{app}\Qt6QuickControls2FluentWinUI3.dll"
+Type: files; Name: "{app}\Qt6QuickControls2Windows.dll"
+Type: files; Name: "{app}\Qt6QuickNativeStyle.dll"
+Type: files; Name: "{app}\Qt6QuickDialogs2*.dll"
+Type: files; Name: "{app}\Qt6QuickEffects.dll"
+Type: files; Name: "{app}\Qt6QuickShapes.dll"
+Type: files; Name: "{app}\Qt6QuickVectorImage*.dll"
+Type: files; Name: "{app}\Qt6Lottie*.dll"
+Type: files; Name: "{app}\Qt6QuickTest.dll"
+Type: files; Name: "{app}\Qt6Test.dll"
+Type: files; Name: "{app}\Qt6VirtualKeyboard.dll"
+
 ; 64-bit Windows – old NSIS path lives in Program Files (x86)
 Type: filesandordirs; Name: "{commonpf32}\vBase Imager\qml"; Check: IsWin64
 Type: dirifempty;      Name: "{commonpf32}\vBase Imager";   Check: IsWin64
@@ -153,32 +169,14 @@ Type: files; Name: "{commondesktop}\树莓派启动盘制作工具.lnk"; Check: 
 
 [Code]
 
-// Inno doesn't support setting 'Run as Administrator' on icons natively
-// https://stackoverflow.com/a/44082068
-procedure SetElevationBit(Filename: string);
-var
-  Buffer: string;
-  Stream: TStream;
-begin
-  Filename := ExpandConstant(Filename);
-  Log('Setting elevation bit for ' + Filename);
-
-  Stream := TFileStream.Create(FileName, fmOpenReadWrite);
-  try
-    Stream.Seek(21, soFromBeginning);
-    SetLength(Buffer, 1);
-    Stream.ReadBuffer(Buffer, 1);
-    Buffer[1] := Chr(Ord(Buffer[1]) or $20);
-    Stream.Seek(-1, soFromCurrent);
-    Stream.WriteBuffer(Buffer, 1);
-  finally
-    Stream.Free;
-  end;
-end;
-
 function IsChineseSimplified: Boolean;
 begin
   Result := ActiveLanguage = 'chinesesimplified';
+end;
+
+function ShouldInstallUSBDriver: Boolean;
+begin
+  Result := not WizardSilent or (ExpandConstant('{param:USBDRIVER|0}') = '1');
 end;
 
 // Helper function to find a process by name

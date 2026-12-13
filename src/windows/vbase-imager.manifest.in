@@ -6,7 +6,9 @@
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
     <security>
       <requestedPrivileges>
-        <requestedExecutionLevel level="requireAdministrator" uiAccess="false"/>
+        <!-- vBase Imager: requireAdministrator without the privileged helper (unsigned builds),
+             asInvoker with it, when disk I/O is delegated to the helper (PlatformPackaging.cmake) -->
+        <requestedExecutionLevel level="@VBASE_EXECUTION_LEVEL@" uiAccess="false"/>
       </requestedPrivileges>
     </security>
   </trustInfo>
