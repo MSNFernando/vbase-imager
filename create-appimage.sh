@@ -393,6 +393,14 @@ echo "Pre-packaging hook - opportunity to remove unwanted files"
 rm -f "$APPDIR/usr/lib/libsystemd"*
 rm -f "$APPDIR/usr/lib/libdbus-1"*
 rm -f "$APPDIR/usr/lib/libcap"*
+
+# vBase Imager (issue #2): libOpenGL.so.0 comes with libopengl0, which fresh desktops may not have,
+# and GL libraries aren't bundled (they belong to the host's drivers). The binary links with
+# --as-needed so it doesn't ask for it; stop here if that ever changes.
+if command -v readelf >/dev/null 2>&1 && readelf -d "$APPDIR/usr/bin/vbase-imager" 2>/dev/null | grep -q 'libOpenGL\.so\.0'; then
+    echo "create-appimage: vbase-imager needs libOpenGL.so.0, which clean systems may lack (issue #2)" >&2
+    exit 1
+fi
 rm -rf "$APPDIR/usr/share/doc/libsystemd"*
 rm -rf "$APPDIR/usr/share/doc/libdbus"*
 rm -rf "$APPDIR/usr/share/doc/libcap"*
