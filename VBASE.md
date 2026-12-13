@@ -40,6 +40,7 @@ The vBase release script should write it in this shape:
 | `image_download_sha256` | recommended | SHA-256 of the file at `url`. Kept for tooling and humans; Imager itself checks `extract_sha256`. |
 | `release_date` | yes | `YYYY-MM-DD`. |
 | `icon` | optional | URL of a 40×40 PNG or SVG. Without it the app draws its own release glyph. |
+| `min_drive_size` | optional | Smallest stick in bytes this release may go on. Left out: a vBase server's rule (28,000,000,000: sticks sold as 32 GB). thinOS uses 3,500,000,000 (a 4 GB stick). The storage step's wording follows it ("needs 4 GB or more"). |
 
 Do not set `init_format`, `devices` or `capabilities`: they belong to Raspberry Pi
 OS customisation, which vBase Imager does not use.

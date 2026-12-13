@@ -49,6 +49,7 @@ public:
         WebsiteRole,
         ArchitectureRole,
         PiConnectRole,
+        MinDriveSizeRole,
     };
 
     struct OS {
@@ -70,6 +71,9 @@ public:
 
         quint64 imageDownloadSize = 0;
         quint64 extractSize = 0;
+        // vBase Imager: smallest stick this release may go on (bytes); 0 = the default
+        // (a vBase server's 32 GB stick). thinOS needs far less.
+        quint64 minDriveSize = 0;
 
         bool random = false;
         bool enableRPiConnect = false;

@@ -50,6 +50,8 @@ Item {
     // Track selections for display in summary
     property string selectedDeviceName: ""
     property string selectedOsName: ""
+    // vBase Imager: the chosen release's smallest stick in bytes (its min_drive_size); 0 = the default
+    property real selectedMinDriveBytes: 0
     property string selectedStorageName: ""
     
     // Track previous selections to detect changes

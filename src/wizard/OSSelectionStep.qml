@@ -183,6 +183,7 @@ WizardStepBase {
                 ImageWriterSingleton.discardOrgMintedConnectToken()
             // Update selected OS name to the chosen file name
             root.wizardContainer.selectedOsName = ImageWriterSingleton.srcFileName()
+            root.wizardContainer.selectedMinDriveBytes = 0
             root.wizardContainer.customizationSupported = ImageWriterSingleton.imageSupportsCustomization()
             root.wizardContainer.userRequired = ImageWriterSingleton.imageRequiresUser()
             // For custom images, customization is not supported; clear any staged flags
@@ -875,6 +876,7 @@ WizardStepBase {
                 ImageWriterSingleton.setSWCapabilitiesList("[]")
 
                 root.wizardContainer.selectedOsName = model.name
+                root.wizardContainer.selectedMinDriveBytes = 0
                 root.wizardContainer.customizationSupported = ImageWriterSingleton.imageSupportsCustomization()
                 root.wizardContainer.piConnectAvailable = false
                 root.wizardContainer.secureBootAvailable = ImageWriterSingleton.isSecureBootForcedByCliFlag() || ImageWriterSingleton.getDebugForceSecureBoot()
@@ -910,6 +912,7 @@ WizardStepBase {
                 ImageWriterSingleton.setSWCapabilitiesList(model.capabilities)
 
                 root.wizardContainer.selectedOsName = model.name
+                root.wizardContainer.selectedMinDriveBytes = typeof(model.min_drive_size) != "undefined" ? Number(model.min_drive_size) : 0
                 root.wizardContainer.customizationSupported = ImageWriterSingleton.imageSupportsCustomization()
                 root.wizardContainer.piConnectAvailable = ImageWriterSingleton.checkSWCapability("rpi_connect")
                 root.wizardContainer.secureBootAvailable = ImageWriterSingleton.checkSWCapability("secure_boot") || ImageWriterSingleton.isSecureBootForcedByCliFlag() || ImageWriterSingleton.getDebugForceSecureBoot()

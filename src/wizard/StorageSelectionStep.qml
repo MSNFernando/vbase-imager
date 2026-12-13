@@ -17,17 +17,28 @@ WizardStepBase {
     id: root
     
     title: qsTr("Choose the USB stick")
-    subtitle: qsTr("Only removable drives are listed. Use a stick of 32 GB or more (USB 3, from a known brand).")
+    subtitle: qsTr("Only removable drives are listed. Use a stick of %1 or more (USB 3, from a known brand).").arg(root.minimumLabel)
     showNextButton: true
     nextButtonText: qsTr("Erase and write")
-    nextButtonAccessibleDescription: qsTr("Erase the chosen USB stick and write the vBase installer to it. Tick the confirmation first.")
+    nextButtonAccessibleDescription: qsTr("Erase the chosen USB stick and write the chosen release to it. Tick the confirmation first.")
     // vBase Imager: a stick must be chosen AND the erase explicitly confirmed.
     nextButtonEnabled: wizardContainer && wizardContainer.selectedStorageName
                        && wizardContainer.selectedStorageName.length > 0 && root.eraseConfirmed
 
-    // vBase Imager: smallest stick accepted. Sticks sold as "32 GB" report
-    // roughly 28.6-31 GB, so the limit sits just under that.
-    readonly property real minimumDriveBytes: 28000000000
+    // vBase Imager: smallest stick accepted: the release's own min_drive_size, else
+    // a vBase server's. Sticks sold as "32 GB" report roughly 28.6-31 GB, so that
+    // default sits just under it; a release's own figure is chosen the same way.
+    readonly property real defaultMinimumDriveBytes: 28000000000
+    readonly property real minimumDriveBytes: wizardContainer && wizardContainer.selectedMinDriveBytes > 0
+                                              ? wizardContainer.selectedMinDriveBytes : defaultMinimumDriveBytes
+    // The size people buy: 28 GB → "32 GB", 3.5 GB → "4 GB"
+    readonly property string minimumLabel: {
+        var sizes = [2, 4, 8, 16, 32, 64, 128, 256]
+        for (var i = 0; i < sizes.length; i++) {
+            if (minimumDriveBytes <= sizes[i] * 1e9) return qsTr("%1 GB").arg(sizes[i])
+        }
+        return qsTr("%1 GB").arg(Math.ceil(minimumDriveBytes / 1e9))
+    }
     property bool eraseConfirmed: false
     property var selectedMountpoints: []
     
@@ -260,7 +271,7 @@ WizardStepBase {
                     if (root.enumerationErrorMessage.length > 0) {
                         return qsTr("Could not list storage devices: %1").arg(root.enumerationErrorMessage)
                     } else {
-                        return qsTr("No usable USB stick found. Plug in a stick of 32 GB or more.")
+                        return qsTr("No usable USB stick found. Plug in a stick of %1 or more.").arg(root.minimumLabel)
                     }
                 }
                 // vBase Imager: shown, centred, so an empty list explains itself
@@ -442,7 +453,7 @@ WizardStepBase {
             
             // Accessibility properties
             Accessible.role: Accessible.ListItem
-            Accessible.name: dstitem.description + ". " + ImageWriterSingleton.formatSize(parseFloat(dstitem.size)) + (dstitem.mountpoints.length > 0 ? ". " + qsTr("Mounted as %1").arg(dstitem.mountpoints.join(", ")) : "") + (dstitem.tooSmall ? ". " + qsTr("Too small: needs 32 GB or more") : (dstitem.isReadOnly ? ". " + qsTr("Read-only") : ""))
+            Accessible.name: dstitem.description + ". " + ImageWriterSingleton.formatSize(parseFloat(dstitem.size)) + (dstitem.mountpoints.length > 0 ? ". " + qsTr("Mounted as %1").arg(dstitem.mountpoints.join(", ")) : "") + (dstitem.tooSmall ? ". " + qsTr("Too small: needs %1 or more").arg(root.minimumLabel) : (dstitem.isReadOnly ? ". " + qsTr("Read-only") : ""))
             Accessible.focusable: true
             Accessible.ignored: false
             
@@ -561,7 +572,7 @@ WizardStepBase {
                     
                     // Status: too small or read-only
                     Text {
-                        text: dstitem.tooSmall ? qsTr("Too small: needs 32 GB or more") : qsTr("Read-only")
+                        text: dstitem.tooSmall ? qsTr("Too small: needs %1 or more").arg(root.minimumLabel) : qsTr("Read-only")
                         font.pointSize: Style.fontSizeDescription
                         font.family: Style.fontFamily
                         color: Style.formLabelErrorColor
@@ -740,7 +751,7 @@ WizardStepBase {
         if (root.enumerationErrorMessage.length > 0) {
             return qsTr("Could not list storage devices: %1. This may be a permissions issue. Try running the application with administrator privileges.").arg(root.enumerationErrorMessage)
         }
-        return qsTr("No usable USB stick found. Plug in a stick of 32 GB or more to continue.")
+        return qsTr("No usable USB stick found. Plug in a stick of %1 or more to continue.").arg(root.minimumLabel)
     }
     // Stern confirmation when disabling system drive filtering
     ConfirmUnfilterDialog {

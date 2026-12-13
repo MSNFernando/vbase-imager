@@ -72,6 +72,7 @@ bool OSListModel::reload()
 
         os.extractSize = oslist::byteCountFromJson(obj["extract_size"]);
         os.imageDownloadSize = oslist::byteCountFromJson(obj["image_download_size"]);
+        os.minDriveSize = oslist::byteCountFromJson(obj["min_drive_size"]);
 
         // A size that was there and could not be used is worth saying once.
         // Nought is also what an absent field gives, so the two are told
@@ -246,7 +247,8 @@ QHash<int, QByteArray> OSListModel::roleNames() const
         { TooltipRole, "tooltip" },
         { WebsiteRole, "website" },
         { ArchitectureRole, "architecture" },
-        { PiConnectRole, "enable_rpi_connect" }
+        { PiConnectRole, "enable_rpi_connect" },
+        { MinDriveSizeRole, "min_drive_size" }
     };
 }
 
@@ -294,6 +296,8 @@ QVariant OSListModel::data(const QModelIndex &index, int role) const {
             return os.architecture;
         case PiConnectRole:
             return os.enableRPiConnect;
+        case MinDriveSizeRole:
+            return os.minDriveSize;
     }
 
     return {};
