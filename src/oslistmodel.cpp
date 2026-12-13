@@ -73,6 +73,7 @@ bool OSListModel::reload()
         os.extractSize = oslist::byteCountFromJson(obj["extract_size"]);
         os.imageDownloadSize = oslist::byteCountFromJson(obj["image_download_size"]);
         os.minDriveSize = oslist::byteCountFromJson(obj["min_drive_size"]);
+        os.product = obj["product"].toString().trimmed().toLower();
 
         // A size that was there and could not be used is worth saying once.
         // Nought is also what an absent field gives, so the two are told
@@ -159,6 +160,7 @@ bool sameContents(const OSListModel::OS &a, const OSListModel::OS &b)
         && a.imageDownloadSize == b.imageDownloadSize
         && a.extractSize == b.extractSize
         && a.minDriveSize == b.minDriveSize
+        && a.product == b.product
         && a.random == b.random
         && a.enableRPiConnect == b.enableRPiConnect;
 }
@@ -166,6 +168,44 @@ bool sameContents(const OSListModel::OS &a, const OSListModel::OS &b)
 } // namespace
 
 void OSListModel::applyRows(QVector<OS> &&next)
+{
+    _allRows = next;
+    QStringList products;
+    for (const OS &os : _allRows) {
+        const QString p = productOf(os);
+        if (!products.contains(p))
+            products << p;
+    }
+    if (products != _products) {
+        _products = products;
+        emit productsChanged();
+    }
+    // The first product until one is chosen, or when the chosen one is gone from the list
+    if (!_products.isEmpty() && !_products.contains(_productFilter)) {
+        _productFilter = _products.first();
+        emit productFilterChanged();
+    }
+    QVector<OS> visible;
+    for (const OS &os : _allRows)
+        if (productOf(os) == _productFilter)
+            visible << os;
+    applyVisibleRows(std::move(visible));
+}
+
+void OSListModel::setProductFilter(const QString &product)
+{
+    if (product == _productFilter || !_products.contains(product))
+        return;
+    _productFilter = product;
+    emit productFilterChanged();
+    QVector<OS> visible;
+    for (const OS &os : _allRows)
+        if (productOf(os) == _productFilter)
+            visible << os;
+    applyVisibleRows(std::move(visible));
+}
+
+void OSListModel::applyVisibleRows(QVector<OS> &&next)
 {
     QStringList currentKeys;
     currentKeys.reserve(_osList.size());
@@ -252,7 +292,8 @@ QHash<int, QByteArray> OSListModel::roleNames() const
         { ArchitectureRole, "architecture" },
         { PiConnectRole, "enable_rpi_connect" },
         { EulaUrlRole, "eula_url" },
-        { MinDriveSizeRole, "min_drive_size" }
+        { MinDriveSizeRole, "min_drive_size" },
+        { ProductRole, "product" }
     };
 }
 
@@ -304,6 +345,8 @@ QVariant OSListModel::data(const QModelIndex &index, int role) const {
             return os.eulaUrl;
         case MinDriveSizeRole:
             return os.minDriveSize;
+        case ProductRole:
+            return productOf(os);
     }
 
     return {};

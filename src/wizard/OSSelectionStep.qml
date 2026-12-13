@@ -124,6 +124,25 @@ WizardStepBase {
         }
     }
     
+    // vBase Imager: the tab names; an id the app doesn't know shows as itself
+    function productLabel(id) {
+        switch (id) {
+        case "vbase": return "vBase"
+        case "thinos": return "thinOS"
+        }
+        return id ? id.charAt(0).toUpperCase() + id.slice(1) : ""
+    }
+
+    function showProduct(id) {
+        if (!root.osmodel || root.osmodel.productFilter === id)
+            return
+        // Out of any category first: its rows belong to the other product
+        while (osswipeview.currentIndex > 0)
+            osswipeview.decrementCurrentIndex()
+        root.osmodel.productFilter = id
+        Qt.callLater(function() { root.initializeListViewFocus(oslist) })
+    }
+
     function handleBackNavigation() {
         osswipeview.decrementCurrentIndex()
         root.categorySelected = ""
@@ -327,6 +346,41 @@ WizardStepBase {
             }
         }
         
+        // vBase Imager: a tab per product (vBase, thinOS…) when the release list has more than one.
+        // Switching shows that product's releases; a choice already made stays made.
+        TabBar {
+            id: productTabs
+            objectName: "productTabs"
+            Layout.fillWidth: true
+            visible: !!root.osmodel && root.osmodel.products.length > 1
+            Accessible.name: qsTr("Products")
+            currentIndex: root.osmodel ? Math.max(0, root.osmodel.products.indexOf(root.osmodel.productFilter)) : 0
+            background: Rectangle {
+                color: Style.transparent
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: 1
+                    color: Style.borderSubtleColor
+                }
+            }
+            Repeater {
+                model: root.osmodel ? root.osmodel.products : []
+                TabButton {
+                    id: productTab
+                    required property string modelData
+                    readonly property string label: root.productLabel(modelData)
+                    text: label
+                    width: implicitWidth
+                    font.family: Style.fontFamilyBold
+                    font.pointSize: Style.fontSizeFormLabel
+                    Accessible.name: qsTr("%1 releases").arg(label)
+                    onClicked: root.showProduct(modelData)
+                }
+            }
+        }
+
         // OS selection area - fill available space without extra chrome/padding
         Item {
             Layout.fillWidth: true

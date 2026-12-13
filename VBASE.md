@@ -41,6 +41,7 @@ The vBase release script should write it in this shape:
 | `release_date` | yes | `YYYY-MM-DD`. |
 | `icon` | optional | URL of a 40×40 PNG or SVG. Without it the app draws its own release glyph. |
 | `min_drive_size` | optional | Smallest stick in bytes this release may go on. Left out: a vBase server's rule (28,000,000,000: sticks sold as 32 GB). thinOS uses 3,500,000,000 (a 4 GB stick). The storage step's wording follows it ("needs 4 GB or more"). |
+| `product` | optional | Which tab the release appears under: `vbase` (the default when left out) or `thinos`. The Release step shows a tab per product once the list names more than one (vBase Imager 1.1.0 and later; older versions show one list). Put it on an "Older versions" category entry too. |
 
 Do not set `init_format`, `devices` or `capabilities`: they belong to Raspberry Pi
 OS customisation, which vBase Imager does not use.
