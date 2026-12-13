@@ -103,6 +103,7 @@ bool OSListModel::reload()
         os.tooltip = obj["tooltip"].toString();
         os.website = obj["website"].toString();
         os.architecture = obj["architecture"].toString();
+        os.eulaUrl = obj["eula_url"].toString();
         os.enableRPiConnect = obj.value("enable_rpi_connect").toBool(false);
 
         next.append(os);
@@ -154,8 +155,10 @@ bool sameContents(const OSListModel::OS &a, const OSListModel::OS &b)
         && a.extractSha256 == b.extractSha256
         && a.bmapUrl == b.bmapUrl
         && a.architecture == b.architecture
+        && a.eulaUrl == b.eulaUrl
         && a.imageDownloadSize == b.imageDownloadSize
         && a.extractSize == b.extractSize
+        && a.minDriveSize == b.minDriveSize
         && a.random == b.random
         && a.enableRPiConnect == b.enableRPiConnect;
 }
@@ -248,6 +251,7 @@ QHash<int, QByteArray> OSListModel::roleNames() const
         { WebsiteRole, "website" },
         { ArchitectureRole, "architecture" },
         { PiConnectRole, "enable_rpi_connect" },
+        { EulaUrlRole, "eula_url" },
         { MinDriveSizeRole, "min_drive_size" }
     };
 }
@@ -296,6 +300,8 @@ QVariant OSListModel::data(const QModelIndex &index, int role) const {
             return os.architecture;
         case PiConnectRole:
             return os.enableRPiConnect;
+        case EulaUrlRole:
+            return os.eulaUrl;
         case MinDriveSizeRole:
             return os.minDriveSize;
     }

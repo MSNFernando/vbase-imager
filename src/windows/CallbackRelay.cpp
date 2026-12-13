@@ -116,7 +116,7 @@ static void start_imager_with_url(const wchar_t* urlW)
     }
 
     // Build command line: "vbase-imager.exe" "<url>"
-    // Use ShellExecuteEx to respect UAC manifest of vbase-imager.exe
+    // ShellExecuteEx respects vbase-imager.exe's UAC manifest
     SHELLEXECUTEINFOW sei{};
     sei.cbSize = sizeof(sei);
     sei.fMask = SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI; // No error UI on failure

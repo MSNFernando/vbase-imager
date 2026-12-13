@@ -124,7 +124,8 @@ jobs:
           export PATH="$(cygpath -u "$MINGW")/bin:$PATH"
           cmake -S src -B build -G Ninja -DCMAKE_BUILD_TYPE=MinSizeRel \
             -DQt6_ROOT="$(cygpath -m "$QT_ROOT_DIR")" -DMINGW64_ROOT="$MINGW" \
-            -DCMAKE_C_COMPILER="$MINGW/bin/gcc.exe" -DCMAKE_CXX_COMPILER="$MINGW/bin/g++.exe"
+            -DCMAKE_C_COMPILER="$MINGW/bin/gcc.exe" -DCMAKE_CXX_COMPILER="$MINGW/bin/g++.exe" \
+            -DRPI_IMAGER_DISABLE_WINDOWS_HELPER=ON
           cmake --build build --parallel
 
       - uses: actions/upload-artifact@v4

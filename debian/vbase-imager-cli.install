@@ -4,6 +4,14 @@
 [linux-arm64] vbase-imager-cli-aarch64.AppImage => /usr/bin/vbase-imager-cli
 [linux-armhf] vbase-imager-cli-armhf.AppImage => /usr/bin/vbase-imager-cli
 
+# SBOMs of the AppImage above, staged by debian/stage-appimages.sh
+[linux-amd64] vbase-imager-cli-x86_64.spdx.json => /usr/share/doc/vbase-imager-cli/sbom/vbase-imager-cli.spdx.json
+[linux-amd64] vbase-imager-cli-x86_64.cdx.json => /usr/share/doc/vbase-imager-cli/sbom/vbase-imager-cli.cdx.json
+[linux-arm64] vbase-imager-cli-aarch64.spdx.json => /usr/share/doc/vbase-imager-cli/sbom/vbase-imager-cli.spdx.json
+[linux-arm64] vbase-imager-cli-aarch64.cdx.json => /usr/share/doc/vbase-imager-cli/sbom/vbase-imager-cli.cdx.json
+[linux-armhf] vbase-imager-cli-armhf.spdx.json => /usr/share/doc/vbase-imager-cli/sbom/vbase-imager-cli.spdx.json
+[linux-armhf] vbase-imager-cli-armhf.cdx.json => /usr/share/doc/vbase-imager-cli/sbom/vbase-imager-cli.cdx.json
+
 src/linux/icon/vbase-imager.svg /usr/share/icons/hicolor/scalable/apps/
 
 debian/vbase-imager-cli.desktop /usr/share/applications/
